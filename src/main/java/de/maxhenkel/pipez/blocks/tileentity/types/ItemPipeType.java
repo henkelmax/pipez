@@ -77,7 +77,7 @@ public class ItemPipeType extends PipeType<Item, ItemData> {
                 continue;
             }
             ResourceHandler<ItemResource> itemHandler = extractingConnection.getItemHandler();
-            if (itemHandler == null) {
+            if (itemHandler == null || ResourceHandlerUtil.isEmpty(itemHandler)) {
                 continue;
             }
 

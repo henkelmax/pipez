@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public abstract class UpgradeTileEntity extends PipeTileEntity implements Clearable {
 
@@ -36,6 +35,11 @@ public abstract class UpgradeTileEntity extends PipeTileEntity implements Cleara
     protected DistributionCache distributions;
     protected FilterModeCache filterModes;
     protected FilterCache filters;
+
+    // Connections have immutable distances. Rebuild only when membership/order changes.
+    private List<Connection> sortedConnectionSource;
+    private List<Connection> nearestConnections;
+    private List<Connection> furthestConnections;
 
     public UpgradeTileEntity(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state) {
         super(tileEntityTypeIn, pos, state);
@@ -154,19 +158,31 @@ public abstract class UpgradeTileEntity extends PipeTileEntity implements Cleara
     }
 
     public List<PipeTileEntity.Connection> getSortedConnections(Direction side, PipeType pipeType) {
-        UpgradeTileEntity.Distribution distribution = getDistribution(side, pipeType);
-        switch (distribution) {
-            case FURTHEST:
-                return getConnections().stream().sorted((o1, o2) -> Integer.compare(o2.getDistance(), o1.getDistance())).collect(Collectors.toList());
-            case RANDOM:
-                ArrayList<PipeTileEntity.Connection> shuffle = new ArrayList<>(getConnections());
-                Collections.shuffle(shuffle);
-                return shuffle;
-            case NEAREST:
-            case ROUND_ROBIN:
-            default:
-                return getConnections().stream().sorted(Comparator.comparingInt(PipeTileEntity.Connection::getDistance)).collect(Collectors.toList());
+        Distribution distribution = getDistribution(side, pipeType);
+        List<Connection> connections = getConnections();
+        if (distribution == Distribution.RANDOM) {
+            ArrayList<Connection> shuffle = new ArrayList<>(connections);
+            Collections.shuffle(shuffle);
+            return shuffle;
         }
+        if (sortedConnectionSource == null || !sortedConnectionSource.equals(connections)) {
+            sortedConnectionSource = new ArrayList<>(connections);
+            nearestConnections = null;
+            furthestConnections = null;
+        }
+        if (distribution == Distribution.FURTHEST) {
+            if (furthestConnections == null) {
+                furthestConnections = new ArrayList<>(connections);
+                furthestConnections.sort((a, b) -> Integer.compare(b.getDistance(), a.getDistance()));
+            }
+            return new ArrayList<>(furthestConnections);
+        }
+        if (nearestConnections == null) {
+            nearestConnections = new ArrayList<>(connections);
+            nearestConnections.sort(Comparator.comparingInt(Connection::getDistance));
+        }
+        // Preserve the public method's independently mutable result lists.
+        return new ArrayList<>(nearestConnections);
     }
 
     public enum Distribution implements ICyclable<Distribution> {

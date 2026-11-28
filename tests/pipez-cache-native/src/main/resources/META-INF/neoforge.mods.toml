@@ -1,0 +1,6 @@
+modLoader="javafml"
+loaderVersion="*"
+license="MIT"
+[[mods]]
+modId="pipez_cache_test"
+version="1.0.0"
