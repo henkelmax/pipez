@@ -6,7 +6,6 @@ import de.maxhenkel.pipez.gui.containerfactory.PipeContainerFactory;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -22,16 +21,7 @@ public class Containers {
             IMenuTypeExtension.create(new FilterContainerFactory<>(FilterContainer::new))
     );
 
-    public static void registerScreens(RegisterMenuScreensEvent containers) {
-        containers.register(EXTRACT.get(), ExtractScreen::new);
-        containers.register(FILTER.get(), FilterScreen::new);
-    }
-
     public static void init(IEventBus eventBus) {
         MENU_TYPE_REGISTER.register(eventBus);
-    }
-
-    public static void initClient(IEventBus eventBus) {
-        eventBus.addListener(Containers::registerScreens);
     }
 }

@@ -2,8 +2,6 @@ package de.maxhenkel.pipez.blocks.tileentity;
 
 import de.maxhenkel.pipez.PipezMod;
 import de.maxhenkel.pipez.blocks.ModBlocks;
-import de.maxhenkel.pipez.blocks.tileentity.render.*;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -35,14 +33,6 @@ public class ModTileEntities {
     public static void init(IEventBus eventBus) {
         BLOCK_ENTITY_REGISTER.register(eventBus);
         eventBus.addListener(ModTileEntities::onRegisterCapabilities);
-    }
-
-    public static void clientSetup() {
-        BlockEntityRenderers.register(ITEM_PIPE.get(), ItemPipeRenderer::new);
-        BlockEntityRenderers.register(FLUID_PIPE.get(), FluidPipeRenderer::new);
-        BlockEntityRenderers.register(ENERGY_PIPE.get(), EnergyPipeRenderer::new);
-        BlockEntityRenderers.register(GAS_PIPE.get(), GasPipeRenderer::new);
-        BlockEntityRenderers.register(UNIVERSAL_PIPE.get(), UniversalPipeRenderer::new);
     }
 
     public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {

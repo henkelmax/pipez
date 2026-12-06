@@ -19,7 +19,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -156,9 +156,9 @@ public class FilterList extends WidgetBase {
             int startY = guiTop + pos * columnHeight;
             Filter<?, ?> filter = f.get(i);
             if (i == getSelected()) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, guiLeft, startY, 0, 218, 125, columnHeight, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, guiLeft, startY, 0, 218, 125, columnHeight, 256, 256);
             } else {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, guiLeft, startY, 0, 196, 125, columnHeight, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, guiLeft, startY, 0, 196, 125, columnHeight, 256, 256);
             }
 
             AbstractStack<?> stack = getStack(filter);
@@ -198,9 +198,9 @@ public class FilterList extends WidgetBase {
             float h = 66 - 17;
             float perc = (float) getOffset() / (float) (f.size() - columnCount);
             int posY = guiTop + (int) (h * perc);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, guiLeft + xSize - 10, posY, 125, 196, 10, 17, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, guiLeft + xSize - 10, posY, 125, 196, 10, 17, 256, 256);
         } else {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, guiLeft + xSize - 10, guiTop, 135, 196, 10, 17, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, guiLeft + xSize - 10, guiTop, 135, 196, 10, 17, 256, 256);
         }
     }
 

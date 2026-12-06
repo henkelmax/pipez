@@ -9,7 +9,7 @@ import de.maxhenkel.pipez.utils.MekanismUtils;
 import mekanism.api.chemical.IChemicalHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -356,7 +356,7 @@ public abstract class PipeTileEntity extends BlockEntity implements ITickableBlo
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
         CompoundTag updateTag = super.getUpdateTag(provider);
         TagValueOutput valueOutput = ValueInputOutputUtils.createValueOutput(this, provider);
         saveAdditional(valueOutput);

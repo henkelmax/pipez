@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -55,7 +56,7 @@ public abstract class PipeBlock extends Block implements SimpleWaterloggedBlock,
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     protected PipeBlock(Properties properties) {
-        super(properties.mapColor(MapColor.COLOR_GRAY).strength(0.5F).sound(SoundType.METAL).pushReaction(PushReaction.IMMOVEABLE));
+        super(properties.mapColor(MapColor.COLOR_GRAY).strength(0.5F).sound(BlockSoundSets.METAL).pushReaction(PushReaction.IMMOVEABLE));
 
         registerDefaultState(stateDefinition.any()
                 .setValue(UP, false)
@@ -510,7 +511,7 @@ public abstract class PipeBlock extends Block implements SimpleWaterloggedBlock,
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

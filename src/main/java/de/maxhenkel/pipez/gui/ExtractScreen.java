@@ -11,9 +11,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -174,24 +175,24 @@ public class ExtractScreen extends ScreenBase<ExtractContainer> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        super.extractLabels(guiGraphics);
         guiGraphics.text(font, playerInventoryTitle, 8, imageHeight - 96 + 3, FONT_COLOR, false);
 
-        filterList.extractGuiContainerForegroundLayer(guiGraphics, mouseX, mouseY);
+        filterList.extractGuiContainerForegroundLayer(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        filterList.extractGuiContainerBackgroundLayer(guiGraphics, partialTicks, mouseX, mouseY);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        filterList.extractGuiContainerBackgroundLayer(guiGraphics, guiGraphics.partialTicks(), guiGraphics.mouseX(), guiGraphics.mouseY());
 
         if (hasTabs()) {
             for (int i = 0; i < pipeTypes.length; i++) {
                 if (i == currentindex) {
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos - 26 + 3, topPos + 5 + 25 * i, 176, 48, 26, 24, 256, 256);
+                    guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos - 26 + 3, topPos + 5 + 25 * i, 176, 48, 26, 24, 256, 256);
                 } else {
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos - 26 + 3, topPos + 5 + 25 * i, 176, 72, 26, 24, 256, 256);
+                    guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos - 26 + 3, topPos + 5 + 25 * i, 176, 72, 26, 24, 256, 256);
                 }
             }
             for (int i = 0; i < pipeTypes.length; i++) {
@@ -207,9 +208,9 @@ public class ExtractScreen extends ScreenBase<ExtractContainer> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-        super.extractRenderState(guiGraphics, x, y, partialTicks);
-        extractHoverAreas(guiGraphics, x, y);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        extractHoverAreas(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     public int getTabsX() {
@@ -245,7 +246,7 @@ public class ExtractScreen extends ScreenBase<ExtractContainer> {
             for (int i = 0; i < tabs.length; i++) {
                 HoverArea hoverArea = tabs[i];
                 if (currentindex != i && hoverArea.isHovered(leftPos, topPos, (int) event.x(), (int) event.y())) {
-                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
+                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                     currentindex = i;
                     init();
                     return true;
@@ -254,7 +255,8 @@ public class ExtractScreen extends ScreenBase<ExtractContainer> {
         }
 
         if (event.hasShiftDown()) {
-            Slot sl = getHoveredSlot();
+            SlotWidget slotWidget = getHoveredSlot();
+            Slot sl = slotWidget != null ? slotWidget.slot() : null;
             if (sl != null && !(sl instanceof UpgradeSlot)) {
                 addQuickFilter(sl.getItem());
             }

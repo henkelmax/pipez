@@ -17,6 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,7 +28,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -115,7 +115,7 @@ public class FilterScreen extends ScreenBase<FilterContainer> {
         nbt.setMaxLength(Integer.MAX_VALUE);
         nbt.setValue(filter.getMetadata() != null ? filter.getMetadata().toString() : "");
         nbt.setResponder(this::onNbtTextChanged);
-        nbt.visible = hasNBT();
+        nbt.setVisible(hasNBT());
 
         addRenderableWidget(nbt);
 
@@ -307,8 +307,8 @@ public class FilterScreen extends ScreenBase<FilterContainer> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        super.extractLabels(guiGraphics);
         guiGraphics.text(font, Component.translatable("message.pipez.filter.item_tag"), 8, 7, FONT_COLOR, false);
         guiGraphics.text(font, Component.translatable("message.pipez.filter.nbt_string"), 8, 39, FONT_COLOR, false);
         guiGraphics.text(font, Component.translatable("message.pipez.filter.destination"), 8, 71, FONT_COLOR, false);
@@ -316,8 +316,8 @@ public class FilterScreen extends ScreenBase<FilterContainer> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
         AbstractStack<?> stack = FilterList.getStack(filter);
         if (stack != null) {
@@ -335,18 +335,18 @@ public class FilterScreen extends ScreenBase<FilterContainer> {
         }
         guiGraphics.pose().popMatrix();
 
-        if (itemHoverArea.isHovered(leftPos, topPos, mouseX, mouseY)) {
+        if (itemHoverArea.isHovered(leftPos, topPos, guiGraphics.mouseX(), guiGraphics.mouseY())) {
             drawHoverSlot(guiGraphics, leftPos + 8, topPos + 18);
         }
-        if (destinationHoverArea.isHovered(leftPos, topPos, mouseX, mouseY)) {
+        if (destinationHoverArea.isHovered(leftPos, topPos, guiGraphics.mouseX(), guiGraphics.mouseY())) {
             drawHoverSlot(guiGraphics, leftPos + 8, topPos + 83);
         }
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-        super.extractRenderState(guiGraphics, x, y, partialTicks);
-        extractHoverAreas(guiGraphics, x, y);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        extractHoverAreas(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     private MutableComponent number(int num) {
@@ -374,9 +374,9 @@ public class FilterScreen extends ScreenBase<FilterContainer> {
         }
 
         if (event.hasShiftDown()) {
-            Slot sl = getHoveredSlot();
-            if (sl != null) {
-                onInsertStack(sl.getItem());
+            SlotWidget slotWidget = getHoveredSlot();
+            if (slotWidget != null) {
+                onInsertStack(slotWidget.slot().getItem());
             }
         }
 
