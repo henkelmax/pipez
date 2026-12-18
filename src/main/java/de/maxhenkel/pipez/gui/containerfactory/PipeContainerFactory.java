@@ -6,9 +6,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 
-public class PipeContainerFactory<T extends AbstractContainerMenu, U extends UpgradeTileEntity> implements IContainerFactory<T> {
+public class PipeContainerFactory<T extends AbstractContainerMenu, U extends UpgradeTileEntity> implements ExtendedMenuSupplier<T> {
 
     private final ContainerCreator<T, U> containerCreator;
 

@@ -9,7 +9,7 @@ import de.maxhenkel.pipez.datacomponents.FluidData;
 import de.maxhenkel.pipez.datacomponents.GasData;
 import de.maxhenkel.pipez.datacomponents.ItemData;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -34,7 +34,7 @@ public class ModItems {
     public static final DeferredHolder<Item, BlockItem> UNIVERSAL_PIPE = ITEM_REGISTER.registerSimpleBlockItem(ModBlocks.UNIVERSAL_PIPE);
     public static final DeferredHolder<Item, BlockItem> GAS_PIPE = ITEM_REGISTER.registerSimpleBlockItem(ModBlocks.GAS_PIPE);
 
-    private static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPE_REGISTER = DeferredRegister.create(BuiltInRegistries.DATA_COMPONENT_TYPE, PipezMod.MODID);
+    private static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPE_REGISTER = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, PipezMod.MODID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<DirectionalPosition>> DIRECTIONAL_POSITION_DATA_COMPONENT = DATA_COMPONENT_TYPE_REGISTER.register("directional_position", () -> DataComponentType.<DirectionalPosition>builder().persistent(DirectionalPosition.CODEC).networkSynchronized(DirectionalPosition.STREAM_CODEC).build());
 

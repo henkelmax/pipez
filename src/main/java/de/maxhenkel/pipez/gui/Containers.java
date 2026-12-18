@@ -3,7 +3,7 @@ package de.maxhenkel.pipez.gui;
 import de.maxhenkel.pipez.PipezMod;
 import de.maxhenkel.pipez.gui.containerfactory.FilterContainerFactory;
 import de.maxhenkel.pipez.gui.containerfactory.PipeContainerFactory;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class Containers {
 
-    private static final DeferredRegister<MenuType<?>> MENU_TYPE_REGISTER = DeferredRegister.create(BuiltInRegistries.MENU, PipezMod.MODID);
+    private static final DeferredRegister<MenuType<?>> MENU_TYPE_REGISTER = DeferredRegister.create(Registries.MENU, PipezMod.MODID);
 
     public static final DeferredHolder<MenuType<?>, MenuType<ExtractContainer>> EXTRACT = MENU_TYPE_REGISTER.register("extract", () ->
             IMenuTypeExtension.create(new PipeContainerFactory<>(ExtractContainer::new))

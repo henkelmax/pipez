@@ -8,13 +8,13 @@ import de.maxhenkel.pipez.gui.FilterScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
 @Mod(value = PipezMod.MODID, dist = Dist.CLIENT)
 public class PipezClientMod {
 
-    private static final DeferredClientRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = new DeferredClientRegister.BlockEntityRenderers(PipezMod.MODID);
-    private static final DeferredClientRegister.MenuScreen MENU_SCREENS = new DeferredClientRegister.MenuScreen(PipezMod.MODID);
+    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = DependentDeferredRegister.createBlockEntityRenderers(PipezMod.MODID);
+    private static final DependentDeferredRegister.MenuScreen MENU_SCREENS = DependentDeferredRegister.createMenuScreens(PipezMod.MODID);
 
     public PipezClientMod(IEventBus eventBus) {
         eventBus.addListener(ModelRegistry::onModelRegister);
