@@ -1,1 +1,1 @@
-- Added support for 26.4.1
+- Added support for Mekanism

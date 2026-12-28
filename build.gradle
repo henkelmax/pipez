@@ -18,10 +18,10 @@ dependencies {
     compileOnly "maven.modrinth:jade:${jade_version}"
 
     compileOnly "mekanism:Mekanism:${mekanism_version}:api"
-    //runtimeOnly "mekanism:Mekanism:${mekanism_version}"
-    //runtimeOnly "mekanism:Mekanism:${mekanism_version}:additions"
-    //runtimeOnly "mekanism:Mekanism:${mekanism_version}:generators"
-    //runtimeOnly "mekanism:Mekanism:${mekanism_version}:tools"
+    runtimeOnly "mekanism:Mekanism:${mekanism_version}"
+    runtimeOnly "mekanism:Mekanism:${mekanism_version}:additions"
+    runtimeOnly "mekanism:Mekanism:${mekanism_version}:generators"
+    runtimeOnly "mekanism:Mekanism:${mekanism_version}:tools"
 
     shadow "de.maxhenkel.corelib:corelib:${corelib_version}+${minecraft_version}:api"
     runtimeOnly "de.maxhenkel.corelib:corelib:${corelib_version}+${minecraft_version}"
@@ -40,14 +40,4 @@ processResources {
 
 shadowJar {
     relocate 'de.maxhenkel.corelib', 'de.maxhenkel.pipez.corelib'
-}
-
-sourceSets {
-    main {
-        java {
-            // TODO Add back Mekanism
-            exclude 'de/maxhenkel/pipez/utils/GasUtils.java'
-            exclude 'de/maxhenkel/pipez/integration/*/**'
-        }
-    }
 }

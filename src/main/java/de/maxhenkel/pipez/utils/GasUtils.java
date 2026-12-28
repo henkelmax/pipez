@@ -3,75 +3,75 @@ package de.maxhenkel.pipez.utils;
 import de.maxhenkel.corelib.tag.SingleElementTag;
 import de.maxhenkel.corelib.tag.Tag;
 import de.maxhenkel.pipez.capabilities.ModCapabilities;
-import mekanism.api.MekanismAPI;
-import mekanism.api.chemical.*;
-import net.minecraft.core.*;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.ChemicalResource;
+import mekanism.api.chemical.ChemicalStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.ItemCapability;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
+import java.util.List;
 
 public class GasUtils {
 
-    public static final Tag<Chemical> EMPTY_CHEMICAL_TAG = new SingleElementTag<>(ChemicalStack.EMPTY.getChemical().getRegistryName(), ChemicalStack.EMPTY.getChemical());
-
     @Nullable
-    public static Tag<? extends Chemical> getGas(String name, boolean nullIfNotExists) {
-        Identifier id;
-        if (name.startsWith("#")) {
-            Identifier resourceLocation = Identifier.tryParse(name.substring(1));
-            if (resourceLocation == null) {
-                return nullIfNotExists ? null : EMPTY_CHEMICAL_TAG;
-            }
-            return getGasTag(resourceLocation, nullIfNotExists);
-        } else {
-            id = Identifier.tryParse(name);
-            if (id == null) {
-                return nullIfNotExists ? null : EMPTY_CHEMICAL_TAG;
-            }
-            if (!MekanismAPI.CHEMICAL_REGISTRY.containsKey(id)) {
-                return nullIfNotExists ? null : EMPTY_CHEMICAL_TAG;
-            } else {
-                return new SingleElementTag<>(id, MekanismAPI.CHEMICAL_REGISTRY.get(id).map(Holder.Reference::value).orElse(MekanismAPI.EMPTY_CHEMICAL));
-            }
-        }
-    }
-
-    @Nullable
-    public static Tag<Chemical> getGasTag(Identifier id, boolean nullIfNotExists) {
-        TagKey<? extends Chemical> tagKey = TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, id);
-        DefaultedRegistry<? extends Chemical> registry = MekanismAPI.CHEMICAL_REGISTRY;
-        Optional<HolderSet.Named<Chemical>> tag = registry.get((TagKey) tagKey);
-        if (tag.isEmpty()) {
-            return nullIfNotExists ? null : EMPTY_CHEMICAL_TAG;
-        } else {
-            return new ChemicalTag(tag.get(), id);
-        }
-    }
-
-    @Nullable
-    public static ChemicalStack getGasContained(ItemStack stack) {
-        ChemicalStack gas = getGasContained(stack, ModCapabilities.CHEMICAL_HANDLER_ITEM_CAPABILITY);
-        if (gas == null || gas.isEmpty()) {
+    public static Tag<Holder<Chemical>> getGas(String name) {
+        boolean isTag = name.startsWith("#");
+        Identifier id = Identifier.tryParse(isTag ? name.substring(1) : name);
+        if (id == null) {
             return null;
         }
-        return gas;
+        if (isTag) {
+            ChemicalTag tag = new ChemicalTag(id);
+            return tag.getAll().isEmpty() ? null : tag;
+        }
+        Holder<Chemical> chemical = getChemical(id);
+        return chemical == null ? null : new SingleElementTag<>(id, chemical);
     }
 
     @Nullable
-    public static ChemicalStack getGasContained(ItemStack stack, ItemCapability<? extends IChemicalHandler, Void> capability) {
-        IChemicalHandler handler = stack.getCapability(capability, null);
+    public static Holder<Chemical> getChemical(Identifier id) {
+        HolderLookup.RegistryLookup<Chemical> lookup = CommonHooks.resolveLookup(MekanismRegistries.Keys.CHEMICAL);
+        if (lookup == null) {
+            return null;
+        }
+        return lookup.get(ResourceKey.create(MekanismRegistries.Keys.CHEMICAL, id)).orElse(null);
+    }
+
+    public static List<Holder<Chemical>> getChemicals(TagKey<Chemical> tag) {
+        HolderLookup.RegistryLookup<Chemical> lookup = CommonHooks.resolveLookup(MekanismRegistries.Keys.CHEMICAL);
+        if (lookup == null) {
+            return List.of();
+        }
+        return lookup.get(tag).map(chemicals -> chemicals.stream().toList()).orElse(List.of());
+    }
+
+    public static ChemicalStack getFirstGasContained(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return ChemicalStack.EMPTY;
+        }
+        ResourceHandler<ChemicalResource> handler = ItemAccess.forStack(stack).oneByOne().getCapability(ModCapabilities.CHEMICAL_HANDLER_ITEM_CAPABILITY);
         if (handler == null) {
-            return null;
+            return ChemicalStack.EMPTY;
         }
-        if (handler.getChemicalTanks() <= 0) {
-            return null;
+        for (int i = 0; i < handler.size(); i++) {
+            ChemicalStack gas = handler.getResource(i).toStack(handler.getAmountAsInt(i));
+            if (!gas.isEmpty()) {
+                return gas;
+            }
         }
-        return handler.getChemicalInTank(0).copy();
+        return ChemicalStack.EMPTY;
     }
 
     public static boolean hasChemicalCapability(Level world, BlockPos pos, Direction facing) {

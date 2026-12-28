@@ -11,6 +11,7 @@ import de.maxhenkel.pipez.*;
 import de.maxhenkel.pipez.items.FilterDestinationToolItem;
 import de.maxhenkel.pipez.net.OpenExtractMessage;
 import de.maxhenkel.pipez.net.UpdateFilterMessage;
+import de.maxhenkel.pipez.utils.GasUtils;
 import de.maxhenkel.pipez.utils.NbtUtils;
 import mekanism.api.chemical.ChemicalStack;
 import net.minecraft.ChatFormatting;
@@ -224,8 +225,8 @@ public class FilterScreen extends ScreenBase<FilterContainer> {
                 item.setTextColor(FontColorUtils.WHITE);
             }
         } else if (filter instanceof GasFilter) {
-            // TODO Re-add once mekanism is updated
-            //filter.setTag((Tag) GasUtils.getGas(text, true));
+            Tag tag = GasUtils.getGas(text);
+            filter.setTag(tag);
             if (filter.getTag() == null) {
                 item.setTextColor(FontColorUtils.getFontColor(TextColor.DARK_RED));
             } else {
@@ -266,11 +267,7 @@ public class FilterScreen extends ScreenBase<FilterContainer> {
                 onInsertStack(fluidStack);
             }
         } else if (filter instanceof GasFilter) {
-            // TODO Re-add once mekanism is updated
-            /*ChemicalStack gas = GasUtils.getGasContained(stack);
-            if (gas != null) {
-                onInsertStack(gas);
-            }*/
+            onInsertStack(GasUtils.getFirstGasContained(stack));
         }
     }
 
@@ -290,11 +287,10 @@ public class FilterScreen extends ScreenBase<FilterContainer> {
             return;
         }
 
-        // TODO Re-add once mekanism is updated
-        /*if (filter instanceof GasFilter) {
-            item.setValue(stack.getChemical().getRegistryName().toString());
+        if (filter instanceof GasFilter) {
+            item.setValue(stack.typeHolder().getRegisteredName());
             nbt.setValue("");
-        }*/
+        }
     }
 
     public void onInsertDestination(ItemStack stack) {

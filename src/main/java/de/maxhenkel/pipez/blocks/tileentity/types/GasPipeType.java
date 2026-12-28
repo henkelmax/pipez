@@ -12,22 +12,23 @@ import de.maxhenkel.pipez.capabilities.ModCapabilities;
 import de.maxhenkel.pipez.datacomponents.GasData;
 import de.maxhenkel.pipez.items.ModItems;
 import de.maxhenkel.pipez.utils.MekanismUtils;
-import mekanism.api.Action;
 import mekanism.api.chemical.Chemical;
-import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.chemical.IChemicalHandler;
+import mekanism.api.chemical.ChemicalResource;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class GasPipeType extends PipeType<Chemical, GasData> {
+public class GasPipeType extends PipeType<Holder<Chemical>, GasData> {
 
     public static final GasPipeType INSTANCE = new GasPipeType();
 
@@ -37,7 +38,7 @@ public class GasPipeType extends PipeType<Chemical, GasData> {
     }
 
     @Override
-    public Filter<?, Chemical> createFilter() {
+    public Filter<?, Holder<Chemical>> createFilter() {
         return new GasFilter();
     }
 
@@ -72,51 +73,40 @@ public class GasPipeType extends PipeType<Chemical, GasData> {
             if (extractingConnection == null) {
                 continue;
             }
-            IChemicalHandler chemicalHandler = extractingConnection.getChemicalHandler();
-            if (chemicalHandler == null) {
+            ResourceHandler<ChemicalResource> gasHandler = extractingConnection.getChemicalHandler();
+            if (gasHandler == null) {
                 continue;
             }
-            tickHandler(tileEntity, chemicalHandler, side);
+
+            List<PipeTileEntity.Connection> connections = tileEntity.getSortedConnections(side, this);
+
+            if (tileEntity.getDistribution(side, this).equals(UpgradeTileEntity.Distribution.ROUND_ROBIN)) {
+                insertEqually(tileEntity, side, connections, gasHandler);
+            } else {
+                insertOrdered(tileEntity, side, connections, gasHandler);
+            }
         }
     }
 
-    private void tickHandler(PipeLogicTileEntity tileEntity, IChemicalHandler gasHandler, Direction side) {
-        List<PipeTileEntity.Connection> connections = tileEntity.getSortedConnections(side, this);
-        if (tileEntity.getDistribution(side, this).equals(UpgradeTileEntity.Distribution.ROUND_ROBIN)) {
-            insertEqually(tileEntity, side, connections, gasHandler);
-        } else {
-            insertOrdered(tileEntity, side, connections, gasHandler);
-        }
-    }
-
-    protected void insertEqually(PipeLogicTileEntity tileEntity, Direction side, List<PipeTileEntity.Connection> connections, IChemicalHandler gasHandler) {
+    protected void insertEqually(PipeLogicTileEntity tileEntity, Direction side, List<PipeTileEntity.Connection> connections, ResourceHandler<ChemicalResource> gasHandler) {
         if (connections.isEmpty()) {
             return;
         }
-        long completeAmount = getRate(tileEntity, side);
-        long mbToTransfer = completeAmount;
+        int completeAmount = getRate(tileEntity, side);
+        int mbToTransfer = completeAmount;
         boolean[] connectionsFull = new boolean[connections.size()];
         int p = tileEntity.getRoundRobinIndex(side, this) % connections.size();
         while (mbToTransfer > 0 && hasNotInserted(connectionsFull)) {
             PipeTileEntity.Connection connection = connections.get(p);
-            IChemicalHandler destination = connection.getChemicalHandler();
+            ResourceHandler<ChemicalResource> destination = connection.getChemicalHandler();
             boolean hasInserted = false;
             if (destination != null && !connectionsFull[p]) {
-                for (int j = 0; j < gasHandler.getChemicalTanks(); j++) {
-                    ChemicalStack gasInTank = gasHandler.getChemicalInTank(j);
-                    ChemicalStack simulatedExtract = gasHandler.extractChemical(new ChemicalStack(gasInTank.getChemical(), Math.min(Math.max(completeAmount / getConnectionsNotFullCount(connectionsFull), 1), mbToTransfer)), Action.SIMULATE);
-                    if (simulatedExtract.isEmpty()) {
-                        continue;
-                    }
-                    if (canInsert(connection, simulatedExtract, tileEntity.getFilters(side, this)) == tileEntity.getFilterMode(side, this).equals(UpgradeTileEntity.FilterMode.BLACKLIST)) {
-                        continue;
-                    }
-                    ChemicalStack stack = transfer(gasHandler, destination, simulatedExtract);
-                    if (stack.getAmount() > 0) {
-                        mbToTransfer -= stack.getAmount();
-                        hasInserted = true;
-                        break;
-                    }
+                int moved = ResourceHandlerUtil.move(gasHandler, destination, resource -> {
+                    return canInsert(connection, resource, tileEntity.getFilters(side, this)) != tileEntity.getFilterMode(side, this).equals(UpgradeTileEntity.FilterMode.BLACKLIST);
+                }, Math.min(Math.max(completeAmount / getConnectionsNotFullCount(connectionsFull), 1), mbToTransfer), null);
+                if (moved > 0) {
+                    mbToTransfer -= moved;
+                    hasInserted = true;
                 }
             }
             if (!hasInserted) {
@@ -128,64 +118,46 @@ public class GasPipeType extends PipeType<Chemical, GasData> {
         tileEntity.setRoundRobinIndex(side, this, p);
     }
 
-    protected void insertOrdered(PipeLogicTileEntity tileEntity, Direction side, List<PipeTileEntity.Connection> connections, IChemicalHandler gasHandler) {
-        long mbToTransfer = getRate(tileEntity, side);
+    protected void insertOrdered(PipeLogicTileEntity tileEntity, Direction side, List<PipeTileEntity.Connection> connections, ResourceHandler<ChemicalResource> gasHandler) {
+        int mbToTransfer = getRate(tileEntity, side);
 
-        connectionLoop:
         for (PipeTileEntity.Connection connection : connections) {
-            IChemicalHandler destination = connection.getChemicalHandler();
+            ResourceHandler<ChemicalResource> destination = connection.getChemicalHandler();
             if (destination == null) {
                 continue;
             }
 
-            for (int i = 0; i < gasHandler.getChemicalTanks(); i++) {
-                if (mbToTransfer <= 0) {
-                    break connectionLoop;
-                }
-                ChemicalStack gasInTank = gasHandler.getChemicalInTank(i);
-                ChemicalStack simulatedExtract = gasHandler.extractChemical(new ChemicalStack(gasInTank.getChemical(), mbToTransfer), Action.SIMULATE);
-                if (simulatedExtract.isEmpty()) {
-                    continue;
-                }
-                if (canInsert(connection, simulatedExtract, tileEntity.getFilters(side, this)) == tileEntity.getFilterMode(side, this).equals(UpgradeTileEntity.FilterMode.BLACKLIST)) {
-                    continue;
-                }
-                ChemicalStack stack = transfer(gasHandler, destination, simulatedExtract);
-                mbToTransfer -= stack.getAmount();
+            int moved = ResourceHandlerUtil.move(gasHandler, destination, resource -> {
+                return canInsert(connection, resource, tileEntity.getFilters(side, this)) != tileEntity.getFilterMode(side, this).equals(UpgradeTileEntity.FilterMode.BLACKLIST);
+            }, mbToTransfer, null);
+            mbToTransfer -= moved;
+
+            if (mbToTransfer <= 0) {
+                break;
             }
         }
     }
 
-    private ChemicalStack transfer(IChemicalHandler source, IChemicalHandler destination, ChemicalStack transfer) {
-        ChemicalStack extracted = source.extractChemical(transfer, Action.SIMULATE);
-        ChemicalStack gasStack = destination.insertChemical(extracted, Action.EXECUTE);
-        long amount = extracted.getAmount() - gasStack.getAmount();
-        if (amount <= 0) {
-            return ChemicalStack.EMPTY;
-        }
-        return source.extractChemical(new ChemicalStack(extracted.getChemical(), amount), Action.EXECUTE);
-    }
-
-    private boolean canInsert(PipeTileEntity.Connection connection, ChemicalStack stack, List<Filter<?, ?>> filters) {
-        for (Filter<?, Chemical> filter : filters.stream().map(filter -> (Filter<?, Chemical>) filter).filter(Filter::isInvert).filter(f -> matchesConnection(connection, f)).collect(Collectors.toList())) {
-            if (matches(filter, stack)) {
+    private boolean canInsert(PipeTileEntity.Connection connection, ChemicalResource resource, List<Filter<?, ?>> filters) {
+        for (Filter<?, Holder<Chemical>> filter : filters.stream().map(filter -> (Filter<?, Holder<Chemical>>) filter).filter(Filter::isInvert).filter(f -> matchesConnection(connection, f)).collect(Collectors.toList())) {
+            if (matches(filter, resource)) {
                 return false;
             }
         }
-        List<Filter<?, Chemical>> collect = filters.stream().map(filter -> (Filter<?, Chemical>) filter).filter(f -> !f.isInvert()).filter(f -> matchesConnection(connection, f)).collect(Collectors.toList());
+        List<Filter<?, Holder<Chemical>>> collect = filters.stream().map(filter -> (Filter<?, Holder<Chemical>>) filter).filter(f -> !f.isInvert()).filter(f -> matchesConnection(connection, f)).collect(Collectors.toList());
         if (collect.isEmpty()) {
             return true;
         }
-        for (Filter<?, Chemical> filter : collect) {
-            if (matches(filter, stack)) {
+        for (Filter<?, Holder<Chemical>> filter : collect) {
+            if (matches(filter, resource)) {
                 return true;
             }
         }
         return false;
     }
 
-    private boolean matches(Filter<?, Chemical> filter, ChemicalStack stack) {
-        return filter.getTag() == null || filter.getTag().contains(stack.getChemical());
+    private boolean matches(Filter<?, Holder<Chemical>> filter, ChemicalResource resource) {
+        return filter.getTag() == null || filter.getTag().contains(resource.typeHolder());
     }
 
     private boolean hasNotInserted(boolean[] inventoriesFull) {

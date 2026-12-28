@@ -6,7 +6,7 @@ import de.maxhenkel.pipez.DirectionalPosition;
 import de.maxhenkel.pipez.blocks.PipeBlock;
 import de.maxhenkel.pipez.capabilities.ModCapabilities;
 import de.maxhenkel.pipez.utils.MekanismUtils;
-import mekanism.api.chemical.IChemicalHandler;
+import mekanism.api.chemical.ChemicalResource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -372,7 +372,7 @@ public abstract class PipeTileEntity extends BlockEntity implements ITickableBlo
         private BlockCapabilityCache<EnergyHandler, Direction> energyHandler;
         private BlockCapabilityCache<ResourceHandler<FluidResource>, Direction> fluidHandler;
 
-        private Optional<BlockCapabilityCache<IChemicalHandler, Direction>> chemicalHandler;
+        private Optional<BlockCapabilityCache<ResourceHandler<ChemicalResource>, Direction>> chemicalHandler;
 
         public Connection(ServerLevel level, BlockPos pos, Direction direction, int distance) {
             this.pos = pos;
@@ -426,7 +426,7 @@ public abstract class PipeTileEntity extends BlockEntity implements ITickableBlo
         }
 
         @Nullable
-        public IChemicalHandler getChemicalHandler() {
+        public ResourceHandler<ChemicalResource> getChemicalHandler() {
             return chemicalHandler.map(BlockCapabilityCache::getCapability).orElse(null);
         }
 

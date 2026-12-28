@@ -1,36 +1,35 @@
 package de.maxhenkel.pipez.utils;
 
 import de.maxhenkel.corelib.tag.Tag;
+import mekanism.api.MekanismRegistries;
 import mekanism.api.chemical.Chemical;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 
 import java.util.List;
 
-public class ChemicalTag implements Tag<Chemical> {
+public class ChemicalTag implements Tag<Holder<Chemical>> {
 
-    private final HolderSet.Named<Chemical> tag;
-    private final Identifier id;
+    private final TagKey<Chemical> tag;
 
-    public ChemicalTag(HolderSet.Named<Chemical> tag, Identifier id) {
-        this.tag = tag;
-        this.id = id;
+    public ChemicalTag(Identifier id) {
+        this.tag = TagKey.create(MekanismRegistries.Keys.CHEMICAL, id);
     }
 
     @Override
     public Identifier getName() {
-        return id;
+        return tag.location();
     }
 
     @Override
-    public boolean contains(Chemical gas) {
-        return gas.is(tag.key());
+    public boolean contains(Holder<Chemical> chemical) {
+        return chemical.is(tag);
     }
 
     @Override
-    public List<Chemical> getAll() {
-        return tag.stream().map(Holder::value).toList();
+    public List<Holder<Chemical>> getAll() {
+        return GasUtils.getChemicals(tag);
     }
 
 }

@@ -6,7 +6,9 @@ import de.maxhenkel.pipez.*;
 import de.maxhenkel.pipez.blocks.tileentity.PipeLogicTileEntity;
 import de.maxhenkel.pipez.blocks.tileentity.types.PipeType;
 import de.maxhenkel.pipez.net.*;
+import de.maxhenkel.pipez.utils.GasUtils;
 import de.maxhenkel.pipez.utils.NbtUtils;
+import mekanism.api.chemical.ChemicalStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
@@ -287,16 +289,14 @@ public class ExtractScreen extends ScreenBase<ExtractContainer> {
                 filter.setMetadata(NbtUtils.componentPatchToNbtOptional(stack.getComponentsPatch()).orElse(null));
                 ClientPacketDistributor.sendToServer(new UpdateFilterMessage(filter, currentindex));
             }
-        }
-        // TODO Re-add once mekanism is updated
-        /* else if (filter instanceof GasFilter) {
-            ChemicalStack gas = GasUtils.getGasContained(stack);
-            if (gas != null) {
-                filter.setTag(new SingleElementTag(gas.getChemical().getRegistryName(), gas.getChemical()));
-                filter.setMetadata(null);
-                ClientPacketDistributor.sendToServer(new UpdateFilterMessage(filter, currentindex));
+        } else if (filter instanceof GasFilter gasFilter) {
+            ChemicalStack gas = GasUtils.getFirstGasContained(stack);
+            if (!gas.isEmpty()) {
+                gasFilter.setTag(GasUtils.getGas(gas.typeHolder().getRegisteredName()));
+                gasFilter.setMetadata(null);
+                ClientPacketDistributor.sendToServer(new UpdateFilterMessage(gasFilter, currentindex));
             }
-        }*/
+        }
     }
 
     @Override

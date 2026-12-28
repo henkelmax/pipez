@@ -41,7 +41,7 @@ public class FilterScreenGhostIngredientHandler implements IGhostIngredientHandl
         if (filter instanceof FluidFilter) {
             return !FluidUtil.getFirstStackContained(stack).isEmpty();
         } else if (filter instanceof GasFilter) {
-            return GasUtils.getGasContained(stack) != null;
+            return !GasUtils.getFirstGasContained(stack).isEmpty();
         } else {
             return true;
         }
@@ -52,7 +52,7 @@ public class FilterScreenGhostIngredientHandler implements IGhostIngredientHandl
 
             @Override
             public Rect2i getArea() {
-                return new Rect2i(gui.getGuiLeft() + 8, gui.getGuiTop() + 18, 16, 16);
+                return new Rect2i(gui.getLeftPos() + 8, gui.getTopPos() + 18, 16, 16);
             }
 
             @Override

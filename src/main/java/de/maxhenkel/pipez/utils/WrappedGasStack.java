@@ -1,14 +1,16 @@
 package de.maxhenkel.pipez.utils;
 
 import de.maxhenkel.corelib.helpers.AbstractStack;
-import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Holder;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -22,18 +24,16 @@ public class WrappedGasStack extends AbstractStack<ChemicalStack> {
 
     @Nullable
     public static WrappedGasStack dummyStack(Object o) {
-        if (o instanceof Chemical chemical) {
-            return new WrappedGasStack(new ChemicalStack(chemical, 1000));
+        if (o instanceof Holder<?> holder && holder.value() instanceof Chemical) {
+            return new WrappedGasStack(new ChemicalStack((Holder<Chemical>) holder, 1000));
         }
         return null;
     }
 
     @Override
     public void render(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        // TODO Re-add once mekanism is updated
-        /*TextureAtlasSprite texture = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(stack.getChemical().getIcon());
-        int chemicalTint = stack.getChemicalTint();
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x, y, 16, 16, chemicalTint);*/
+        TextureAtlasSprite texture = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(stack.getChemical().icon());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, x, y, 16, 16, stack.getChemical().tint());
     }
 
     @Override
@@ -43,10 +43,7 @@ public class WrappedGasStack extends AbstractStack<ChemicalStack> {
         tooltip.add(getDisplayName());
 
         if (Minecraft.getInstance().options.advancedItemTooltips) {
-            Identifier registryName = MekanismAPI.CHEMICAL_REGISTRY.getKey(stack.getChemical());
-            if (registryName != null) {
-                tooltip.add((Component.literal(registryName.toString())).withStyle(ChatFormatting.DARK_GRAY));
-            }
+            tooltip.add(Component.literal(stack.typeHolder().getRegisteredName()).withStyle(ChatFormatting.DARK_GRAY));
         }
 
         return tooltip;
@@ -54,7 +51,7 @@ public class WrappedGasStack extends AbstractStack<ChemicalStack> {
 
     @Override
     public Component getDisplayName() {
-        return Component.empty().append(stack.getTextComponent());
+        return Component.translatable(stack.getTranslationKey());
     }
 
     @Override
